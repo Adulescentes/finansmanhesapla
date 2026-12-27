@@ -1,1 +1,0 @@
-# finansmanhesapla.github.io
