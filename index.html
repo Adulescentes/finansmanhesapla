@@ -2,347 +2,329 @@
 <html lang="tr" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TasarrufPlan — Ödeme Planı</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FinansmanHesapla — Akıllı Planlama Asistanı</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Compact Top Header -->
-    <header class="topbar">
-      <div class="topbar-left">
-        <div class="brand-mark" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 10.5L12 3l9 7.5" />
-            <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
-            <path d="M9 21v-6h6v6" />
-          </svg>
-        </div>
-        <h1 class="brand-title">TasarrufPlan</h1>
-        <span class="brand-divider" aria-hidden="true"></span>
-        <span class="brand-subtitle">Ödeme Planı Simülatörü</span>
-      </div>
+  <div class="app-container is-landing" id="appContainer">
+    <!-- Mobile / Tablet Sidebar Drawer Backdrop -->
+    <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
 
-      <div class="topbar-right">
-        <button type="button" id="exportJsonBtn" class="btn btn-secondary" title="Plan verilerini JSON olarak dışa aktar">Dışa Aktar</button>
-        <button type="button" id="importJsonBtn" class="btn btn-secondary" title="JSON dosyasından plan verisi yükle">İçe Aktar</button>
-        <input type="file" id="importJsonInput" accept=".json,application/json" hidden />
-        <button type="button" id="generatePlanBtn" class="btn btn-primary">Ödeme Planı Çıkar</button>
-        <button type="button" id="themeToggleBtn" class="btn btn-secondary btn-icon" title="Temayı Değiştir" aria-label="Temayı Değiştir">
-          <span id="themeToggleIcon" aria-hidden="true">☀️</span>
-          <span id="themeToggleLabel">Açık Tema</span>
+    <!-- Left Conversation History Sidebar (revealed after final question) -->
+    <aside class="history-sidebar" id="historySidebar" aria-label="Konuşma Geçmişi" hidden>
+      <div class="sidebar-top">
+        <div class="sidebar-brand-row">
+          <div class="sidebar-brand">
+            <div class="brand-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z" />
+              </svg>
+            </div>
+            <span class="brand-name">finansmanhesapla.net</span>
+          </div>
+          <button type="button" id="closeSidebarBtn" class="mobile-close-btn" aria-label="Menüyü Kapat">&times;</button>
+        </div>
+
+        <button type="button" id="newChatBtn" class="new-chat-btn">
+          <span aria-hidden="true">+</span>
+          <span>Yeni Hesaplama</span>
         </button>
-        <button type="button" id="resetBtn" class="btn btn-secondary">Varsayılana Dön</button>
       </div>
-    </header>
 
-    <!-- Top Plan Parameters Bar (Left: 2-row inputs, Right: 2-row options) -->
-    <section class="panel param-bar" aria-label="Plan Parametreleri">
-      <form id="planForm" class="param-layout" autocomplete="off" novalidate>
-        <!-- Left: 2-row compact input grid (5x2) -->
-        <div class="param-inputs">
-          <div class="form-group">
-            <label for="targetAmount">Finansman Tutarı (₺)</label>
-            <input type="number" id="targetAmount" min="0" step="1" value="1000000" />
-          </div>
+      <div class="sidebar-section-label">Konuşma Geçmişi</div>
+      <ul class="history-list" id="historyList">
+        <!-- Conversation entries rendered dynamically -->
+      </ul>
 
-          <div class="form-group">
-            <label for="downPayment">Peşinat (₺)</label>
-            <input type="number" id="downPayment" min="0" step="1" value="150000" />
-          </div>
+      <div class="sidebar-plan-action" id="sidebarPlanAction" hidden>
+        <button type="button" id="sidebarOpenPlanBtn" class="sidebar-plan-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+            <line x1="9" y1="10" x2="9" y2="20" />
+          </svg>
+          <span>Ödeme Planını Görüntüle</span>
+        </button>
+      </div>
 
-          <div class="form-group">
-            <label for="totalMonths">Toplam Vade (Ay)</label>
-            <input type="number" id="totalMonths" min="1" max="120" step="1" value="15" />
-          </div>
+      <div class="sidebar-footer">
+        Hesaplama geçmişiniz kullanıcı girişi eklendiğinde kalıcı olarak saklanacaktır.
+      </div>
+    </aside>
 
-          <div class="form-group">
-            <label for="startDate">Başlangıç Tarihi</label>
-            <input type="date" id="startDate" />
-          </div>
+    <!-- Main Right-of-Sidebar Column -->
+    <div class="main-frame">
+      <!-- Minimal AI-Style Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="openSidebarBtn" class="mobile-menu-btn" aria-label="Konuşma Geçmişini Aç" hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
 
-          <div class="form-group">
-            <label for="paymentDay">Ödeme Günü</label>
-            <input type="number" id="paymentDay" min="1" max="31" step="1" value="1" />
-          </div>
-
-          <div class="form-group">
-            <label for="orgFeeRate">Org. Ücreti Oranı (%)</label>
-            <input type="number" id="orgFeeRate" min="0" max="100" step="0.1" value="7" />
-          </div>
-
-          <div class="form-group">
-            <label for="orgFeeCalculated">Organizasyon Ücreti (₺)</label>
-            <input type="text" id="orgFeeCalculated" class="input-readonly" readonly tabindex="-1" aria-readonly="true" value="₺70.000" />
-          </div>
-
-          <div class="form-group">
-            <label for="deliveryMonth">Teslimat Ayı</label>
-            <input type="number" id="deliveryMonth" min="7" max="120" step="1" value="7" />
-          </div>
-
-          <div class="form-group">
-            <label for="defaultInflation">Aylık Enflasyon (%)</label>
-            <input type="number" id="defaultInflation" min="0" max="100" step="0.1" value="3" />
-          </div>
-
-          <div class="form-group form-group-action">
-            <button type="submit" id="calculateBtn" class="btn btn-primary btn-calc">Hesapla</button>
+          <div class="brand" id="topbarBrand">
+            <div class="brand-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z" />
+              </svg>
+            </div>
+            <span class="brand-name">finansmanhesapla.net</span>
           </div>
         </div>
 
-        <!-- Right: 2-row option selectors -->
-        <div class="param-options">
-          <div class="option-row">
-            <span class="option-label">Organizasyon Ücreti</span>
-            <div class="segmented-group" role="group" aria-label="Organizasyon Ücreti Ödeme Şekli" data-option-group="orgFeeMode">
-              <button type="button" class="seg-btn" data-value="single" aria-pressed="false">Tek Seferde</button>
-              <button type="button" class="seg-btn" data-value="two" aria-pressed="false">2 Taksit</button>
-              <div class="seg-btn seg-btn-custom active" role="button" tabindex="0" data-value="half_plus_four" aria-pressed="true">
-                <span>%50 Peşin +</span>
-                <input type="number" id="orgFeeInstallments" class="inline-seg-input" min="1" max="24" step="1" value="4" aria-label="Kalan organizasyon ücreti taksit sayısı" />
-                <span>Taksit</span>
+        <div class="topbar-actions">
+          <button type="button" id="restartBtn" class="icon-pill" title="Yeni Sohbet" hidden>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span class="pill-text">Baştan Başla</span>
+          </button>
+
+          <button type="button" id="themeToggleBtn" class="icon-pill" title="Temayı Değiştir" aria-label="Temayı Değiştir">
+            <span id="themeIcon" aria-hidden="true">☀️</span>
+            <span id="themeLabel" class="pill-text">Açık Tema</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Conversational Canvas + Income/Expense View + Right AI Notes Panel -->
+      <main class="chat-stage" id="chatStage" aria-live="polite">
+        <div class="stage-layout" id="stageLayout">
+          <!-- View 1: Conversation Column -->
+          <div class="chat-column" id="chatColumn">
+            <!-- Initial Hero Greeting -->
+            <section class="hero-greeting" id="heroGreeting">
+              <div class="hero-avatar" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z" />
+                </svg>
+              </div>
+              <h1 class="hero-title">Selam <span class="wave-hand" aria-hidden="true">👋</span></h1>
+            </section>
+
+            <!-- Dynamic Conversation Thread -->
+            <div class="message-thread" id="messageThread" hidden></div>
+
+            <!-- Quick-Reply Choices & Optional Custom Input Dock -->
+            <section class="choices-area" id="choicesArea" aria-label="Yanıt Seçenekleri">
+              <!-- Rendered dynamically by app.js -->
+            </section>
+          </div>
+
+          <!-- View 2: Income & Expense Entry Page (only shown when needed, without Notlarım) -->
+          <section class="budget-page" id="budgetPage" aria-label="Gelir ve Gider Girişi" hidden>
+            <div class="budget-page-header">
+              <div>
+                <h2 class="budget-page-title">Gelir ve Gider Planınız</h2>
+                <p class="budget-page-sub" id="budgetSelectedMonthSubtitle">
+                  Sağdaki listeden bir ay seçerek o aya özel veya o aydan sonraki tüm aylara geçerli gelir/gider ekleyebilirsiniz.
+                </p>
+              </div>
+              <button type="button" id="backToChatBtn" class="icon-pill">
+                <span aria-hidden="true">←</span>
+                <span>Sohbete Dön</span>
+              </button>
+            </div>
+
+            <!-- Live Cashflow Summary Strip for Selected Month -->
+            <div class="budget-kpi-row">
+              <div class="budget-kpi">
+                <span class="budget-kpi-label">Başlangıç Birikimi</span>
+                <strong class="budget-kpi-value" id="budgetInitialSavingsVal">0 ₺</strong>
+              </div>
+              <div class="budget-kpi">
+                <span class="budget-kpi-label" id="budgetIncomeKpiLabel">1. Ay Gelir</span>
+                <strong class="budget-kpi-value budget-sum-pos" id="budgetIncomeTotal">0 ₺</strong>
+              </div>
+              <div class="budget-kpi">
+                <span class="budget-kpi-label" id="budgetExpenseKpiLabel">1. Ay Gider</span>
+                <strong class="budget-kpi-value budget-sum-neg" id="budgetExpenseTotal">0 ₺</strong>
+              </div>
+              <div class="budget-kpi budget-kpi-accent">
+                <span class="budget-kpi-label" id="budgetNetKpiLabel">1. Ay Net Kapasite</span>
+                <strong class="budget-kpi-value" id="budgetNetCapacity">0 ₺</strong>
               </div>
             </div>
-          </div>
 
-          <div class="option-row">
-            <span class="option-label">Ödeme Şekli</span>
-            <div class="option-controls">
-              <div class="segmented-group" role="group" aria-label="Taksit Ödeme Şekli" data-option-group="paymentMode">
-                <button type="button" class="seg-btn active" data-value="fixed" aria-pressed="true">Sabit Taksit</button>
-                <button type="button" class="seg-btn" data-value="optimum" aria-pressed="false">Optimum</button>
-                <button type="button" class="seg-btn" data-value="custom" aria-pressed="false">Özel</button>
+            <!-- Budget Workspace: Left (Income + Expense Cards) + Right (Scrollable Oval Months Rail) -->
+            <div class="budget-workspace">
+              <div class="budget-grid">
+                <!-- Income Card -->
+                <div class="budget-card">
+                  <div class="budget-card-head">
+                    <div class="budget-card-title">
+                      <span class="card-dot dot-income" aria-hidden="true"></span>
+                      <h3>Gelirler</h3>
+                    </div>
+                    <span class="budget-card-count" id="budgetIncomeCount">0 kalem</span>
+                  </div>
+
+                  <div class="quick-chips" data-preset-target="income">
+                    <button type="button" class="quick-chip" data-preset="Maaş">+ Maaş</button>
+                    <button type="button" class="quick-chip" data-preset="Kira Geliri">+ Kira Geliri</button>
+                    <button type="button" class="quick-chip" data-preset="Ek Gelir / Prim">+ Ek Gelir</button>
+                  </div>
+
+                  <ul class="budget-entry-list" id="budgetIncomeList"></ul>
+
+                  <form class="budget-entry-form" id="budgetIncomeForm" novalidate>
+                    <input type="text" id="bIncomeLabel" placeholder="Gelir açıklaması (örn. Maaş)" required />
+                    <input type="text" inputmode="numeric" id="bIncomeAmount" placeholder="Tutar (₺)" required />
+                    <div class="budget-scope-actions">
+                      <button type="button" id="addIncomeThisMonthBtn" class="btn-scope-secondary">Bu ay için ekle</button>
+                      <button type="submit" id="addIncomeAllMonthsBtn" class="custom-submit-btn btn-scope-primary">Her ay için ekle</button>
+                    </div>
+                  </form>
+                </div>
+
+                <!-- Expense Card -->
+                <div class="budget-card">
+                  <div class="budget-card-head">
+                    <div class="budget-card-title">
+                      <span class="card-dot dot-expense" aria-hidden="true"></span>
+                      <h3>Giderler</h3>
+                    </div>
+                    <span class="budget-card-count" id="budgetExpenseCount">0 kalem</span>
+                  </div>
+
+                  <div class="quick-chips" data-preset-target="expense">
+                    <button type="button" class="quick-chip" data-preset="Kira">+ Kira</button>
+                    <button type="button" class="quick-chip" data-preset="Mutfak & Market">+ Mutfak</button>
+                    <button type="button" class="quick-chip" data-preset="Faturalar">+ Faturalar</button>
+                    <button type="button" class="quick-chip" data-preset="Kredi / Kart">+ Kredi</button>
+                  </div>
+
+                  <ul class="budget-entry-list" id="budgetExpenseList"></ul>
+
+                  <form class="budget-entry-form" id="budgetExpenseForm" novalidate>
+                    <input type="text" id="bExpenseLabel" placeholder="Gider açıklaması (örn. Kira)" required />
+                    <input type="text" inputmode="numeric" id="bExpenseAmount" placeholder="Tutar (₺)" required />
+                    <div class="budget-scope-actions">
+                      <button type="button" id="addExpenseThisMonthBtn" class="btn-scope-secondary">Bu ay için ekle</button>
+                      <button type="submit" id="addExpenseAllMonthsBtn" class="custom-submit-btn btn-scope-primary">Her ay için ekle</button>
+                    </div>
+                  </form>
+                </div>
               </div>
-              <label class="step-input-box" id="optimumStepWrap" hidden>
-                <span class="step-label">Adım</span>
-                <input type="number" id="optimumStep" min="1" step="1" value="1000" aria-label="Optimum hesaplama adım boyutu (TL)" />
-                <span class="step-unit">₺</span>
-              </label>
-            </div>
-          </div>
-        </div>
-      </form>
-    </section>
 
-    <!-- Compact Legal Rules Validation Strip -->
-    <section class="rules-strip" id="rulesStrip" aria-label="Yasal Kural Kontrolleri">
-      <!-- Rendered dynamically by app.js -->
-    </section>
-
-    <!-- Main Workspace: Left Payment Plan Table + Right Budget Panel -->
-    <div class="content-grid">
-      <!-- Payment Plan Table -->
-      <main class="panel panel-table" aria-label="Ödeme Planı Tablosu">
-        <div class="table-toolbar">
-          <div class="toolbar-title">
-            <h2>Ödeme Planı</h2>
-            <span class="row-count" id="rowCountLabel">15 ay</span>
-          </div>
-
-          <!-- Inline Compact Real Value & Interest Metrics -->
-          <div class="toolbar-metrics" id="analysisBar" aria-label="Reel Değer ve Faiz Analizi">
-            <div class="metric-pill">
-              <span class="metric-label">Toplam (BD)</span>
-              <strong class="metric-value" id="pvTotalPaid">₺0</strong>
+              <!-- Right Scrollable Oval Month Selector -->
+              <aside class="months-rail" aria-label="Ay Seçimi">
+                <div class="months-rail-head">
+                  <span>Aylar</span>
+                </div>
+                <div class="months-rail-scroll" id="monthsRailList">
+                  <!-- Oval month pills rendered by app.js -->
+                </div>
+              </aside>
             </div>
-            <div class="metric-pill" id="pvDeliveryWrap" title="Teslimatta Alınan (Bugünkü Değer)">
-              <span class="metric-label" id="pvDeliveryLabel">Teslimat (BD)</span>
-              <strong class="metric-value analysis-teal" id="pvDeliveryAmount">₺0</strong>
-            </div>
-            <div class="metric-pill">
-              <span class="metric-label">Reel Fark</span>
-              <strong class="metric-value" id="pvNetDiff">₺0</strong>
-            </div>
-            <div class="metric-pill metric-highlight" id="realInterestWrap" title="Aylık Gerçek Faiz Oranı">
-              <span class="metric-label" id="realInterestLabel">Aylık Faiz</span>
-              <strong class="metric-value" id="monthlyRealInterest">%0,00</strong>
-            </div>
-          </div>
 
-          <div class="filter-tabs" role="tablist" aria-label="Dönem Filtresi">
-            <button type="button" class="filter-tab active" data-filter="all" role="tab" aria-selected="true">Tümü</button>
-            <button type="button" class="filter-tab" data-filter="tasarruf" role="tab" aria-selected="false">Tasarruf</button>
-            <button type="button" class="filter-tab" data-filter="finansman" role="tab" aria-selected="false">Finansman</button>
-          </div>
-        </div>
+            <div class="budget-page-footer">
+              <span class="budget-footer-hint">
+                Not: Bir ayda yaptığınız ekleme veya silme işlemi yalnızca o ay ve sonrasını etkiler, önceki aylar korunur.
+              </span>
 
-        <div class="table-wrapper">
-          <table class="plan-table">
-            <thead>
-              <tr>
-                <th class="col-month">Ay / Tarih</th>
-                <th class="col-phase">Dönem</th>
-                <th class="col-num">Org. Ücreti</th>
-                <th class="col-num">Taksit</th>
-                <th class="col-num">Birikim</th>
-                <th class="col-num">Kalan</th>
-                <th class="col-num col-total">Toplam</th>
-                <th class="col-num">Aylık Enf.</th>
-                <th class="col-num col-pv">Bugünkü Değer</th>
-                <th class="col-num col-cf-start" title="Ay Başı Birikim">A.B.</th>
-                <th class="col-num" title="Aylık Gelirler">G+</th>
-                <th class="col-num" title="Aylık Giderler">G−</th>
-                <th class="col-num" title="Ay Sonu Kalan">A.S.</th>
-              </tr>
-            </thead>
-            <tbody id="planTableBody">
-              <!-- Rows rendered by app.js -->
-            </tbody>
-            <tfoot id="planTableFoot">
-              <!-- Summary row rendered by app.js -->
-            </tfoot>
-          </table>
+              <button type="button" id="completeBudgetBtn" class="custom-submit-btn budget-done-btn">
+                <span>Bilgileri Kaydet ve Sohbete Dön</span>
+                <span aria-hidden="true">↵</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Right Panel: AI Self-Notes ("Notlarım") -->
+          <aside class="notes-panel" id="notesPanel" aria-label="Asistan Notları" hidden>
+            <div class="notes-card">
+              <button type="button" class="notes-header" id="notesToggleBtn" aria-expanded="true">
+                <div class="notes-title-wrap">
+                  <span class="notes-dot" aria-hidden="true"></span>
+                  <h2>Notlarım</h2>
+                </div>
+                <div class="notes-header-right">
+                  <span class="notes-count" id="notesCount">0 not</span>
+                  <span class="notes-chevron" aria-hidden="true">▾</span>
+                </div>
+              </button>
+              <ul class="notes-list" id="notesList">
+                <!-- Notes appended dynamically as user answers -->
+              </ul>
+            </div>
+          </aside>
         </div>
       </main>
-
-      <!-- Right Panel: Monthly Income, Expense & Cashflow -->
-      <aside class="panel panel-budget" aria-label="Aylık Gelir ve Gider Takibi">
-        <div class="budget-header">
-          <div class="budget-title-wrap">
-            <h2>Aylık Bütçe</h2>
-            <span class="budget-month-date" id="budgetMonthDate">1. Ay</span>
-          </div>
-          <div class="month-nav">
-            <button type="button" id="prevBudgetMonthBtn" class="icon-btn" title="Önceki Ay" aria-label="Önceki Ay">‹</button>
-            <select id="budgetMonthSelect" class="month-select" aria-label="Ay Seç"></select>
-            <button type="button" id="nextBudgetMonthBtn" class="icon-btn" title="Sonraki Ay" aria-label="Sonraki Ay">›</button>
-          </div>
-        </div>
-
-        <div class="budget-scroll">
-          <!-- Initial Savings & Deposit Yield Checkbox -->
-          <div class="budget-settings">
-            <div class="form-group">
-              <label for="initialSavings">Başlangıç Birikimi (₺)</label>
-              <input type="number" id="initialSavings" min="0" step="1" value="0" />
-            </div>
-            <label class="checkbox-row">
-              <input type="checkbox" id="depositYieldCheckbox" />
-              <span>Mevduat hesaplaması istiyorum (kalan para aylık enflasyon oranında artar)</span>
-            </label>
-          </div>
-
-          <!-- Selected Month Cashflow Ledger -->
-          <div class="cashflow-card" id="cashflowCard">
-            <div class="cf-row">
-              <span class="cf-label">Ay Başı Birikim <span class="cf-tag" id="cfYieldTag" hidden></span></span>
-              <span class="cf-val" id="cfOpeningCash">₺0</span>
-            </div>
-            <div class="cf-row">
-              <span class="cf-label">+ Aylık Gelirler</span>
-              <span class="cf-val cf-pos" id="cfIncome">₺0</span>
-            </div>
-            <div class="cf-row">
-              <span class="cf-label">− Aylık Giderler</span>
-              <span class="cf-val cf-neg" id="cfExpense">₺0</span>
-            </div>
-            <div class="cf-row">
-              <span class="cf-label">− Plan Ödemesi</span>
-              <span class="cf-val cf-plan" id="cfPlanPayment">₺0</span>
-            </div>
-            <div class="cf-divider"></div>
-            <div class="cf-row cf-total">
-              <span class="cf-label">Ay Sonu Kalan</span>
-              <strong class="cf-val" id="cfClosingCash">₺0</strong>
-            </div>
-          </div>
-
-          <!-- Deficit Alert Across Plan Months -->
-          <div class="deficit-banner" id="deficitBanner" hidden></div>
-
-          <!-- Personalized Plan Generator Button (shown when budget info is entered) -->
-          <div class="custom-plan-action" id="customPlanActionWrap" hidden>
-            <button type="button" id="buildPersonalPlanBtn" class="btn btn-primary btn-block">
-              Bana Özel Plan Hazırla
-            </button>
-            <p class="plan-feedback" id="personalPlanFeedback" hidden></p>
-            <div class="max-target-suggestion" id="maxTargetSuggestion" hidden>
-              <span class="suggestion-text" id="maxTargetSuggestionText"></span>
-              <button type="button" id="applyMaxTargetBtn" class="btn btn-secondary btn-xs">Uygula</button>
-            </div>
-          </div>
-
-          <!-- Income Items -->
-          <div class="budget-section">
-            <div class="budget-section-head">
-              <h3>Gelirler</h3>
-              <span class="section-sum cf-pos" id="incomeSectionSum">₺0</span>
-            </div>
-            <ul class="budget-items" id="incomeItemsList"></ul>
-            <form class="budget-add-form" id="addIncomeForm">
-              <input type="text" id="incomeLabelInput" placeholder="Gelir (örn. Maaş)" required />
-              <input type="number" id="incomeAmountInput" placeholder="₺" min="1" step="any" required />
-              <select id="incomeScopeInput" aria-label="Gelir kapsamı">
-                <option value="all">Her Ay</option>
-                <option value="from">Bu Ay+</option>
-                <option value="only">Bu Ay</option>
-              </select>
-              <button type="submit" class="btn-mini-add" title="Gelir Ekle">+</button>
-            </form>
-          </div>
-
-          <!-- Expense Items -->
-          <div class="budget-section">
-            <div class="budget-section-head">
-              <h3>Giderler</h3>
-              <span class="section-sum cf-neg" id="expenseSectionSum">₺0</span>
-            </div>
-            <ul class="budget-items" id="expenseItemsList"></ul>
-            <form class="budget-add-form" id="addExpenseForm">
-              <input type="text" id="expenseLabelInput" placeholder="Gider (örn. Kira)" required />
-              <input type="number" id="expenseAmountInput" placeholder="₺" min="1" step="any" required />
-              <select id="expenseScopeInput" aria-label="Gider kapsamı">
-                <option value="all">Her Ay</option>
-                <option value="from">Bu Ay+</option>
-                <option value="only">Bu Ay</option>
-              </select>
-              <button type="submit" class="btn-mini-add" title="Gider Ekle">+</button>
-            </form>
-          </div>
-        </div>
-      </aside>
     </div>
   </div>
 
-  <!-- Clean Payment Plan Export Modal (5 columns: Ay No/Tarih, Dönem, Org. Ücreti, Taksit, Birikim) -->
-  <div class="modal-backdrop" id="exportModal" hidden>
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
-      <div class="modal-header">
+  <!-- Smooth Overlay Payment Plan Window -->
+  <div class="plan-overlay" id="planOverlay" hidden>
+    <div class="plan-window" role="dialog" aria-modal="true" aria-labelledby="planWindowTitle">
+      <div class="plan-window-header">
         <div>
-          <h2 id="exportModalTitle">Ödeme Planı Çıktısı</h2>
-          <p class="modal-subtitle" id="exportModalMeta"></p>
+          <h2 id="planWindowTitle">Ödeme Planı</h2>
+          <p class="plan-window-meta" id="planWindowMeta"></p>
         </div>
-        <div class="modal-actions">
-          <button type="button" id="downloadExcelBtn" class="btn btn-secondary">Excel (.xls)</button>
-          <button type="button" id="downloadPdfBtn" class="btn btn-primary">PDF / Yazdır</button>
-          <button type="button" id="closeExportModalBtn" class="btn btn-secondary btn-close" aria-label="Kapat">&times;</button>
-        </div>
+        <button type="button" id="closePlanWindowBtn" class="icon-pill" aria-label="Kapat">
+          <span>Kapat</span>
+          <span aria-hidden="true">&times;</span>
+        </button>
       </div>
-      <div class="modal-body">
-        <div class="export-table-wrap">
-          <table class="plan-table export-preview-table">
-            <thead>
+
+      <div class="plan-rules-bar" id="planRulesBar" aria-label="Kural Durumu"></div>
+
+      <div class="plan-window-body">
+        <div class="plan-table-wrap">
+          <table class="plan-preview-table">
+            <thead id="planPreviewHead">
               <tr>
-                <th>Ay No / Tarih</th>
+                <th>Ay / Tarih</th>
                 <th>Dönem</th>
-                <th class="col-num">Organizasyon Ücreti</th>
-                <th class="col-num">Taksit Ödemesi</th>
-                <th class="col-num">Birikim Miktarı</th>
+                <th class="num">Org. Ücreti</th>
+                <th class="num">Taksit</th>
+                <th class="num">Birikim</th>
+                <th class="num">Kalan</th>
+                <th class="num">Toplam</th>
               </tr>
             </thead>
-            <tbody id="exportTableBody"></tbody>
-            <tfoot id="exportTableFoot"></tfoot>
+            <tbody id="planPreviewBody"></tbody>
+            <tfoot id="planPreviewFoot"></tfoot>
           </table>
         </div>
       </div>
+
+      <div class="plan-window-footer">
+        <span class="share-feedback" id="shareFeedback" hidden></span>
+        <div class="plan-footer-actions">
+          <button type="button" id="sharePlanBtn" class="icon-pill plan-action-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+            </svg>
+            <span>Sayfayı Paylaş</span>
+          </button>
+          <button type="button" id="exportPdfBtn" class="custom-submit-btn plan-action-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+            </svg>
+            <span>PDF Oluştur</span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Dedicated Print / PDF Area (only visible during print) -->
+  <!-- Dedicated Print / PDF Area -->
   <section id="printArea" class="print-area" aria-hidden="true"></section>
 
   <script src="app.js"></script>
